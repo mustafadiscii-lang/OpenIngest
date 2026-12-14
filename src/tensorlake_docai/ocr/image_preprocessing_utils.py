@@ -15,7 +15,8 @@ def to_rgb(image: Image.Image) -> Image.Image:
     Match dots.mocr RGBA handling: composite onto a white background before converting to RGB.
     This avoids dark/black backgrounds when converting transparent PNGs.
     """
-    if image.mode == "RGBA":
+    if image.mode in ("RGBA", "LA") or "transparency" in image.info:
+        image = image.convert("RGBA")
         white_background = Image.new("RGB", image.size, (255, 255, 255))
         white_background.paste(image, mask=image.split()[3])  # alpha as mask
         return white_background
